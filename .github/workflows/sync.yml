@@ -7,25 +7,17 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-  pages: write
-  id-token: write
 concurrency:
-  group: pages
+  group: sync
   cancel-in-progress: false
 jobs:
-  sync-deploy:
+  sync:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - name: Sync items from InfinityFree
-        id: sync
-        continue-on-error: true
         run: python3 scripts/sync.py
       - name: Commit synced data
-        if: steps.sync.outcome == 'success'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -36,16 +28,3 @@ jobs:
             git commit -m "sync lostfound items"
             git push
           fi
-      - name: Prepare site
-        run: |
-          mkdir -p _site
-          cp index.html data.json _site/
-          cp -r photos _site/ 2>/dev/null || true
-      - uses: actions/configure-pages@v5
-        with:
-          enablement: true
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
-      - id: deployment
-        uses: actions/deploy-pages@v4
