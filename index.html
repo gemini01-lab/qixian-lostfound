@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>七賢國小學務處失物招領跑馬燈</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;background:transparent}
+  .bar{display:flex;align-items:stretch;height:64px;overflow:hidden;background:#f4f8f5;border:1px solid #d7e5db;border-radius:10px}
+  .label{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;padding:4px 12px;background:#1e7a5a;color:#fff;text-decoration:none;font-weight:700;font-size:15px;line-height:1.25}
+  .label small{font-weight:400;font-size:11px;opacity:.9}
+  .viewport{flex:1;overflow:hidden;display:flex;align-items:center}
+  .track{display:flex;gap:28px;padding-left:20px;white-space:nowrap;animation:scroll linear infinite;will-change:transform}
+  .bar:hover .track,.bar:focus-within .track{animation-play-state:paused}
+  @keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  .item{display:inline-flex;align-items:center;gap:8px;color:#223;text-decoration:none;font-size:15px}
+  .item img{width:44px;height:44px;object-fit:cover;border-radius:50%;border:2px solid #1e7a5a}
+  .item .ph{width:44px;height:44px;border-radius:50%;background:#dcefe4;display:inline-flex;align-items:center;justify-content:center}
+  .code{color:#1e7a5a;font-weight:700}.meta{color:#667;font-size:13px}
+  .empty{padding:0 16px;color:#445;font-size:15px}.empty a{color:#1e7a5a}
+  @media (max-width:600px){.label{font-size:13px;padding:4px 8px}.item{font-size:14px}.item img,.item .ph{width:36px;height:36px}}
+  @media (prefers-reduced-motion:reduce){.track{animation:none}.viewport{overflow-x:auto}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="label" href="https://cisian.free.nf/lostfound/" target="_blank" rel="noopener">🧺 學務處失物招領<small>點圖看全部 →</small></a>
+  <div class="viewport" id="vp"><div class="empty">載入待招領物品中…</div></div>
+</div>
+<script>
+fetch('data.json?t=' + Date.now(), {cache:'no-store'})
+  .then(r => r.json())
+  .then(d => {
+    const vp = document.getElementById('vp');
+    const items = d.items || [];
+    if (!items.length) {
+      vp.innerHTML = '<div class="empty">目前沒有待招領物品，<a href="https://cisian.free.nf/lostfound/" target="_blank" rel="noopener">開啟失物招領板</a></div>';
+      return;
+    }
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const one = it => '<a class="item" href="https://cisian.free.nf/lostfound/" target="_blank" rel="noopener">'
+      + (it.photo ? '<img src="' + esc(it.photo) + '" alt="">' : '<span class="ph">🧺</span>')
+      + '<span class="code">' + esc(it.code) + '</span><strong>' + esc(it.title) + '</strong>'
+      + '<span class="meta">' + esc([it.type, it.category, it.location, it.date].filter(Boolean).join('・')) + '</span></a>';
+    const html = items.map(one).join('');
+    vp.innerHTML = '<div class="track" style="animation-duration:' + Math.max(18, items.length * 6) + 's">' + html + html + '</div>';
+  })
+  .catch(() => {
+    document.getElementById('vp').innerHTML = '<div class="empty"><a href="https://cisian.free.nf/lostfound/" target="_blank" rel="noopener">點此開啟學務處失物招領板</a></div>';
+  });
+</script>
+</body>
+</html>
