@@ -28,8 +28,9 @@
   <div class="viewport" id="vp"><div class="empty">載入待招領物品中…</div></div>
 </div>
 <script>
-fetch('data.json?t=' + Date.now(), {cache:'no-store'})
-  .then(r => r.json())
+fetch('https://cisian.free.nf/lostfound/api.php?t=' + Date.now(), {cache:'no-store'})
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .catch(() => fetch('data.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.json()))
   .then(d => {
     const vp = document.getElementById('vp');
     const items = d.items || [];
